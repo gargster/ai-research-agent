@@ -6,6 +6,10 @@ The [Phase 1 roadmap](PHASE_1_ROADMAP.md) describes the milestone. This guide br
 
 The milestone is a CLI that accepts a question, researches it using web sources and an LLM, and saves a cited Markdown report with an inspectable JSON record. FastAPI, React and MySQL remain later phases.
 
+## Architecture boundaries
+
+Follow the MVC-inspired layers in the [project overview](PROJECT_OVERVIEW.md). In Phase 1, `cli.py` is the entry point, `schemas/` contains Pydantic contracts, `agent/` owns research workflow logic, and `services/` contains external provider adapters. The orchestrator must be callable without the CLI. HTTP controllers (`api/`), React views (`frontend/`), and persistence (`models/` and `repositories/`) belong to Phases 2, 3 and 4 respectively.
+
 | Ticket | Deliverable | Depends on |
 | --- | --- | --- |
 | P1-01 | Python project and configuration | None |
@@ -26,7 +30,7 @@ The milestone is a CLI that accepts a question, researches it using web sources 
 **Files and responsibilities**
 
 - `backend/pyproject.toml` defines package metadata, Python version, dependencies and pytest configuration.
-- `backend/app/__init__.py`, `agent/__init__.py` and `services/__init__.py` establish packages.
+- `backend/app/__init__.py`, `agent/__init__.py`, `services/__init__.py` and `schemas/__init__.py` establish packages.
 - `backend/app/config.py` defines a `Settings` class using `pydantic-settings`.
 - `backend/.env.example` lists placeholder configuration. Root `.gitignore` excludes local `.env` files, virtual environments, caches and generated outputs while allowing `.env.example`.
 - `backend/tests/test_config.py` checks defaults and invalid values.
@@ -51,7 +55,7 @@ The milestone is a CLI that accepts a question, researches it using web sources 
 
 **Files and responsibilities**
 
-- `backend/app/schemas.py` contains Pydantic models.
+- `backend/app/schemas/research.py` contains Pydantic models. `schemas/__init__.py` exports the public contracts for imports from `app.schemas`.
 - `backend/tests/test_schemas.py` tests validation and JSON round trips.
 
 **Implementation**
@@ -77,6 +81,7 @@ Use run-local integer IDs for sources and evidence. Make report and plan optiona
 - [ ] Empty questions and invalid status values are rejected.
 - [ ] Required fields are enforced and optional failure fields serialize correctly.
 - [ ] Tests cover representative success and failure records.
+- [ ] Workflow schemas can be imported without FastAPI or SQLAlchemy dependencies.
 
 ## P1-03 — Implement the LLM adapter and planner
 
@@ -218,6 +223,7 @@ Use run-local integer IDs for sources and evidence. Make report and plan optiona
 **Acceptance criteria**
 
 - [ ] A fake-provider run completes through every stage in order.
+- [ ] The orchestrator runs without importing the CLI, HTTP controllers or database models.
 - [ ] A partial page failure still allows a supported report.
 - [ ] No usable evidence yields an incomplete result without invented findings.
 - [ ] Fatal errors produce a failed result with recorded stage details.

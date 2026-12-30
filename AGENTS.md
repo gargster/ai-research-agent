@@ -23,6 +23,24 @@ Before implementing a task, read:
 
 Use the relevant ticket as the source of implementation requirements.
 
+## Architecture and Separation of Concerns
+
+Follow the MVC-inspired layered architecture in `docs/PROJECT_OVERVIEW.md`.
+
+- Views: React pages and components in `frontend/src/` (Phase 3).
+- Controllers: thin FastAPI route handlers in `backend/app/api/` (Phase 2).
+- Models: SQLAlchemy entities in `backend/app/models/` (Phase 4).
+- Repositories: database access in `backend/app/repositories/` (Phase 4).
+- Schemas: Pydantic contracts in `backend/app/schemas/` (Phase 1).
+- Agent: research workflow in `backend/app/agent/` (Phase 1).
+- Services: external provider adapters in `backend/app/services/` (Phase 1).
+- CLI: input and output in `backend/app/cli.py` (Phase 1).
+
+Keep the orchestrator independent of the CLI, HTTP routes and database models.
+Have entry points call the orchestrator. Keep provider calls behind service
+interfaces and avoid circular dependencies. Create later-phase directories
+when their functionality is needed.
+
 ## Development Rules
 
 - Implement one ticket at a time.
@@ -52,7 +70,9 @@ Use the relevant ticket as the source of implementation requirements.
 
 ## Git Workflow
 
-- Do not commit or push unless explicitly requested.
+- For a new implementation ticket, use a feature branch named for the ticket.
+  Check the current branch and working tree first. Preserve existing changes.
+- Leave staging, commits and pushes to the user unless explicitly requested.
 - Do not overwrite unrelated user changes.
 - Keep changes within the requested ticket.
 

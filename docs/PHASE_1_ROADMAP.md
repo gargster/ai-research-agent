@@ -6,6 +6,12 @@ For implementation-ready tasks, module contracts and ticket-level acceptance cri
 
 Build a Python CLI that accepts one research question, searches the web, reads selected pages and writes a Markdown report with citations to original sources. This phase establishes the reusable research engine for the later FastAPI and React application.
 
+## Architecture boundary
+
+Phase 1 implements the schema, agent, service and CLI areas of the MVC-inspired layered architecture described in the [project overview](PROJECT_OVERVIEW.md). The CLI calls the orchestrator, which uses agent modules and provider adapters. Pydantic schemas carry data between them. Keep the research engine independent of HTTP and database code.
+
+FastAPI controllers in `api/` arrive in Phase 2, React views in Phase 3, and SQLAlchemy models and repositories in Phase 4. Create those areas when needed.
+
 ## Scope and starting defaults
 
 - One question per invocation.
@@ -23,7 +29,9 @@ backend/
     __init__.py
     cli.py
     config.py
-    schemas.py
+    schemas/
+      __init__.py
+      research.py
     agent/
       __init__.py
       planner.py
@@ -53,7 +61,7 @@ Create the backend package, dependency configuration and test directory. Configu
 
 ### 2. Define shared data structures
 
-Use Pydantic models for the objects passed between stages.
+Use Pydantic models in `schemas/research.py` for the objects passed between stages. Export the public contracts from `schemas/__init__.py` for consistent imports.
 
 | Object | Fields |
 | --- | --- |

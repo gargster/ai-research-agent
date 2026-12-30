@@ -16,6 +16,41 @@ Build a personal research assistant that accepts a question, searches the web, r
 | Page extraction | Trafilatura | Extract readable page text |
 | Tests | pytest | Verify pipeline behavior and API contracts |
 
+## Architecture and separation of concerns
+
+Use a layered architecture inspired by MVC. React provides the views, FastAPI routes act as controllers, and SQLAlchemy models represent persisted data. Research logic and external integrations live in separate modules so the CLI and API can share the same workflow.
+
+| Area | Location | Responsibility | Introduced |
+| --- | --- | --- | --- |
+| View | `frontend/src/` | React pages and components, including progress and reports | Phase 3 |
+| Controller | `backend/app/api/` | Validate HTTP input, call application logic and return responses | Phase 2 |
+| Model | `backend/app/models/` | SQLAlchemy entities and relationships for MySQL | Phase 4 |
+| Schema | `backend/app/schemas/` | Pydantic data contracts for workflow and API boundaries | Phase 1 |
+| Agent | `backend/app/agent/` | Plan, search, read, extract evidence and produce checked reports | Phase 1 |
+| Service | `backend/app/services/` | Adapters for external LLM and search providers | Phase 1 |
+| Entry point | `backend/app/cli.py` | Accept CLI input and display or save results | Phase 1 |
+
+The CLI and future HTTP controllers call the same research orchestrator. Controllers stay thin, and agent modules have no dependency on FastAPI, React or database models. Pydantic schemas describe data in transit and can be used before database persistence exists. Database access belongs in a separate persistence layer when MySQL is introduced.
+
+### Target structure
+
+```text
+backend/
+  app/
+    cli.py
+    config.py
+    schemas/       # Pydantic contracts, Phase 1
+    agent/         # Research workflow, Phase 1
+    services/      # External provider adapters, Phase 1
+    api/           # FastAPI controllers, Phase 2
+    models/        # SQLAlchemy models, Phase 4
+    repositories/  # Database access, Phase 4
+  tests/
+frontend/          # React views, Phase 3
+```
+
+This is the target structure across phases. Create each area when its phase needs it.
+
 ## Research workflow
 
 1. Interpret the question and plan targeted search queries.
