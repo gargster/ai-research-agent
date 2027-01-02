@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "A research agent that produces evidence-linked reports"
 requires-python = ">=3.11"
 dependencies = [
+    "pydantic>=2.7,<3",
     "pydantic-settings>=2.2,<3",
 ]
 
